@@ -1,6 +1,8 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.pytest-tmp/
+.mplconfig/
 .mypy_cache/
 .ruff_cache/
 .venv/
@@ -13,7 +15,7 @@ venv/
 report.docx
 Final_Project_Report.docx
 
-# Medical data and generated artifacts stay local; the one trained ISIC model is explicitly tracked.
+# Raw medical data and experiment artifacts stay local unless specifically allowlisted below.
 data/raw/**
 data/processed/**
 models/checkpoints/**
@@ -26,6 +28,12 @@ reports/generated/**
 !models/saved_models/isic_skin_lesion/
 !models/saved_models/isic_skin_lesion/resnet18/
 !models/saved_models/isic_skin_lesion/resnet18/model.pt
+!models/saved_models/chest_xray14/
+!models/saved_models/chest_xray14/densenet121/
+!models/saved_models/chest_xray14/densenet121/model.pt
+!models/saved_models/idrid_retinopathy/
+!models/saved_models/idrid_retinopathy/resnet18/
+!models/saved_models/idrid_retinopathy/resnet18/model.pt
 !reports/generated/.gitkeep
 !reports/generated/isic_skin_lesion/
 !reports/generated/isic_skin_lesion/dataset_audit.json
@@ -35,6 +43,28 @@ reports/generated/**
 !reports/generated/isic_skin_lesion/resnet18/training_curve.png
 !reports/generated/isic_skin_lesion/resnet18/class_metrics.png
 !reports/generated/isic_skin_lesion/resnet18/confusion_matrix.png
+!reports/generated/chest_xray14/
+!reports/generated/chest_xray14/dataset_audit.json
+!reports/generated/chest_xray14/densenet121/
+!reports/generated/chest_xray14/densenet121/metrics.json
+!reports/generated/chest_xray14/densenet121/history.json
+!reports/generated/chest_xray14/densenet121/training_curve.png
+!reports/generated/chest_xray14/densenet121/class_metrics.png
+!reports/generated/idrid_retinopathy/
+!reports/generated/idrid_retinopathy/dataset_audit.json
+!reports/generated/idrid_retinopathy/resnet18/
+!reports/generated/idrid_retinopathy/resnet18/metrics.json
+!reports/generated/idrid_retinopathy/resnet18/history.json
+!reports/generated/idrid_retinopathy/resnet18/training_curve.png
+!reports/generated/idrid_retinopathy/resnet18/class_metrics.png
+!reports/generated/idrid_retinopathy/resnet18/confusion_matrix.png
+
+# Local-only demo images may contain medical imagery.
+data/samples/*/*.png
+data/samples/*/*.jpg
+data/samples/*/*.jpeg
+data/samples/*/*.tif
+data/samples/*/*.tiff
 
 *.log
 .streamlit-run.*

@@ -7,12 +7,12 @@ import json
 from pathlib import Path
 
 from config import DATA_ROOT, RESULTS_ROOT
-from src.data import audit_images, load_aptos, load_chest_xray14, load_isic_manifest
+from src.data import audit_images, load_aptos, load_chest_xray14, load_idrid, load_isic_manifest
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Audit a local image dataset")
-    parser.add_argument("--task", required=True, choices=("chest_xray14", "aptos_retinopathy", "isic_skin_lesion"))
+    parser.add_argument("--task", required=True, choices=("chest_xray14", "aptos_retinopathy", "idrid_retinopathy", "isic_skin_lesion"))
     parser.add_argument("--data-root", type=Path)
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--hash-images", action="store_true", help="Compute SHA-256 hashes to identify byte-identical images")
@@ -20,6 +20,7 @@ def main() -> None:
     defaults = {
         "chest_xray14": DATA_ROOT / "raw" / "chest_xray14",
         "aptos_retinopathy": DATA_ROOT / "raw" / "aptos",
+        "idrid_retinopathy": DATA_ROOT / "raw" / "idrid",
         "isic_skin_lesion": DATA_ROOT / "raw" / "isic2016",
     }
     root = args.data_root or defaults[args.task]
@@ -27,6 +28,8 @@ def main() -> None:
         bundle = load_chest_xray14(root)
     elif args.task == "aptos_retinopathy":
         bundle = load_aptos(root)
+    elif args.task == "idrid_retinopathy":
+        bundle = load_idrid(root)
     else:
         bundle = load_isic_manifest(root, args.manifest)
     image_audit = audit_images([record.path for record in bundle.records], hash_images=args.hash_images)
@@ -38,12 +41,13 @@ def main() -> None:
         "records_resolved": len(bundle.records),
         "classes": bundle.classes,
         "label_counts": bundle.label_counts(),
-        "missing_image_references": bundle.missing_files,
+        # Keep identifiers and filenames out of reports that may be shared.
+        "missing_image_reference_count": len(bundle.missing_files),
+        "unreadable_image_count": len(image_audit.unreadable),
+        "duplicate_image_hash_count": len(image_audit.duplicate_hashes),
         "image_audit": {
             "checked": image_audit.checked,
             "readable": image_audit.readable,
-            "unreadable": image_audit.unreadable,
-            "duplicate_file_hashes": image_audit.duplicate_hashes,
             "dimension_distribution": image_audit.dimensions,
         },
     }

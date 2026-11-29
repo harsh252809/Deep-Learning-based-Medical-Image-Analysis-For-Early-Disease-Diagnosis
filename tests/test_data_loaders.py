@@ -4,6 +4,7 @@ import csv
 
 from src.data.aptos import load_aptos
 from src.data.chest_xray14 import load_chest_xray14
+from src.data.idrid import load_idrid
 from src.data.isic import load_isic_manifest
 
 
@@ -34,6 +35,28 @@ def test_aptos_resolves_id_code_without_extension(tmp_path, write_image):
     bundle = load_aptos(tmp_path)
     assert bundle.records[0].target == 2
     assert bundle.classes[2] == "Moderate"
+
+
+def test_idrid_preserves_partitions_with_reused_serial_names(tmp_path, write_image):
+    train_dir = tmp_path / "1. Original Images" / "a. Training Set"
+    test_dir = tmp_path / "1. Original Images" / "b. Testing Set"
+    labels_dir = tmp_path / "2. Groundtruths"
+    # IDRiD repeats serial basenames across its independently numbered split.
+    write_image(train_dir / "IDRiD_001.jpg")
+    write_image(test_dir / "IDRiD_001.jpg")
+    labels_dir.mkdir(parents=True)
+    with (labels_dir / "a. IDRiD_Disease Grading_Training Labels.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=["Image name", "Retinopathy grade", "Risk of macular edema"])
+        writer.writeheader()
+        writer.writerow({"Image name": "IDRiD_001", "Retinopathy grade": "3", "Risk of macular edema": "2"})
+    with (labels_dir / "b. IDRiD_Disease Grading_Testing Labels.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=["Image name", "Retinopathy grade", "Risk of macular edema"])
+        writer.writeheader()
+        writer.writerow({"Image name": "IDRiD_001", "Retinopathy grade": "4", "Risk of macular edema": "0"})
+
+    bundle = load_idrid(tmp_path)
+    assert len(bundle.records) == 2
+    assert {(record.split_name, record.target) for record in bundle.records} == {("train", 3), ("test", 4)}
 
 
 def test_isic_requires_explicit_image_license(tmp_path, write_image):

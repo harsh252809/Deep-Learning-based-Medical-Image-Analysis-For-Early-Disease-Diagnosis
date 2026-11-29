@@ -9,14 +9,14 @@ from dataclasses import replace
 from pathlib import Path
 
 from config import DEFAULT_TRAINING, DATA_ROOT
-from src.data import load_aptos, load_chest_xray14, load_isic_manifest
+from src.data import load_aptos, load_chest_xray14, load_idrid, load_isic_manifest
 from src.models import SUPPORTED_ARCHITECTURES
 from src.pipeline import run_experiment
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Train a medical image research classifier")
-    parser.add_argument("--task", choices=("chest_xray14", "aptos_retinopathy", "isic_skin_lesion"), required=True)
+    parser.add_argument("--task", choices=("chest_xray14", "aptos_retinopathy", "idrid_retinopathy", "isic_skin_lesion"), required=True)
     parser.add_argument("--data-root", type=Path)
     parser.add_argument("--manifest", type=Path, help="Optional ISIC CSV manifest")
     parser.add_argument("--architecture", choices=SUPPORTED_ARCHITECTURES, default="densenet121")
@@ -35,6 +35,7 @@ def main() -> None:
     defaults = {
         "chest_xray14": DATA_ROOT / "raw" / "chest_xray14",
         "aptos_retinopathy": DATA_ROOT / "raw" / "aptos",
+        "idrid_retinopathy": DATA_ROOT / "raw" / "idrid",
         "isic_skin_lesion": DATA_ROOT / "raw" / "isic2016",
     }
     root = args.data_root or defaults[args.task]
@@ -42,6 +43,8 @@ def main() -> None:
         bundle = load_chest_xray14(root)
     elif args.task == "aptos_retinopathy":
         bundle = load_aptos(root)
+    elif args.task == "idrid_retinopathy":
+        bundle = load_idrid(root)
     else:
         bundle = load_isic_manifest(root, args.manifest)
     config = replace(

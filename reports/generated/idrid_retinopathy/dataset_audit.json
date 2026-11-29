@@ -1,0 +1,31 @@
+{
+  "task": "idrid_retinopathy",
+  "source": "IDRiD Disease Grading (CC BY 4.0; Zenodo mirror of IEEE DataPort release)",
+  "metadata_file": "a. IDRiD_Disease Grading_Training Labels.csv; b. IDRiD_Disease Grading_Testing Labels.csv",
+  "license_distribution": null,
+  "records_resolved": 516,
+  "classes": [
+    "No DR",
+    "Mild NPDR",
+    "Moderate NPDR",
+    "Severe NPDR",
+    "Proliferative DR"
+  ],
+  "label_counts": {
+    "No DR": 168,
+    "Mild NPDR": 25,
+    "Moderate NPDR": 168,
+    "Severe NPDR": 93,
+    "Proliferative DR": 62
+  },
+  "missing_image_reference_count": 0,
+  "unreadable_image_count": 0,
+  "duplicate_image_hash_count": 0,
+  "image_audit": {
+    "checked": 516,
+    "readable": 516,
+    "dimension_distribution": {
+      "4288x2848": 516
+    }
+  }
+}

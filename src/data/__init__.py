@@ -4,6 +4,7 @@ from src.data.aptos import load_aptos
 from src.data.chest_xray14 import load_chest_xray14
 from src.data.common import DatasetBundle, ImageRecord, audit_images
 from src.data.isic import load_isic_manifest
+from src.data.idrid import load_idrid
 
-__all__ = ["DatasetBundle", "ImageRecord", "audit_images", "load_aptos", "load_chest_xray14", "load_isic_manifest"]
+__all__ = ["DatasetBundle", "ImageRecord", "audit_images", "load_aptos", "load_chest_xray14", "load_idrid", "load_isic_manifest"]
 

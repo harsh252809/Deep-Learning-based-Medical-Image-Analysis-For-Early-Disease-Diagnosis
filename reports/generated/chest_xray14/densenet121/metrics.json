@@ -1,0 +1,296 @@
+{
+  "task": "chest_xray14",
+  "architecture": "densenet121",
+  "dataset_records": 4999,
+  "split_counts": {
+    "train": 3499,
+    "validation": 750,
+    "test": 750
+  },
+  "class_counts": {
+    "Atelectasis": 460,
+    "Cardiomegaly": 196,
+    "Consolidation": 205,
+    "Edema": 90,
+    "Effusion": 487,
+    "Emphysema": 125,
+    "Fibrosis": 172,
+    "Hernia": 27,
+    "Infiltration": 830,
+    "Mass": 161,
+    "Nodule": 214,
+    "Pleural_Thickening": 165,
+    "Pneumonia": 65,
+    "Pneumothorax": 199
+  },
+  "missing_files": 107121,
+  "seed": 42,
+  "checkpoint": "models\\saved_models\\chest_xray14\\densenet121\\model.pt",
+  "best_validation_loss": 1.5056204080581665,
+  "epochs_completed": 8,
+  "metrics": {
+    "task_type": "multilabel",
+    "threshold": 0.5,
+    "subset_accuracy": 0.017333333333333333,
+    "precision_macro": 0.1018815694502511,
+    "recall_macro": 0.7289658056082687,
+    "f1_macro": 0.1734219081307007,
+    "roc_auc_macro": 0.7069686291264505,
+    "per_class": {
+      "Atelectasis": {
+        "precision": 0.17611336032388664,
+        "recall_sensitivity": 0.90625,
+        "specificity": 0.37767584097859325,
+        "f1": 0.29491525423728815,
+        "roc_auc": 0.6909244393476045,
+        "support_positive": 96
+      },
+      "Cardiomegaly": {
+        "precision": 0.14666666666666667,
+        "recall_sensitivity": 0.7719298245614035,
+        "specificity": 0.6305916305916306,
+        "f1": 0.2464985994397759,
+        "roc_auc": 0.7784613047770943,
+        "support_positive": 57
+      },
+      "Consolidation": {
+        "precision": 0.11174242424242424,
+        "recall_sensitivity": 0.9516129032258065,
+        "specificity": 0.3183139534883721,
+        "f1": 0.19999999999999998,
+        "roc_auc": 0.7030898349587397,
+        "support_positive": 62
+      },
+      "Edema": {
+        "precision": 0.13595166163141995,
+        "recall_sensitivity": 0.8181818181818182,
+        "specificity": 0.5884892086330935,
+        "f1": 0.23316062176165805,
+        "roc_auc": 0.7750163505559189,
+        "support_positive": 55
+      },
+      "Effusion": {
+        "precision": 0.19744058500914077,
+        "recall_sensitivity": 0.972972972972973,
+        "specificity": 0.3129890453834116,
+        "f1": 0.3282674772036474,
+        "roc_auc": 0.7403459797825995,
+        "support_positive": 111
+      },
+      "Emphysema": {
+        "precision": 0.03753351206434316,
+        "recall_sensitivity": 0.875,
+        "specificity": 0.510899182561308,
+        "f1": 0.07197943444730076,
+        "roc_auc": 0.7537465940054496,
+        "support_positive": 16
+      },
+      "Fibrosis": {
+        "precision": 0.03932584269662921,
+        "recall_sensitivity": 0.5,
+        "specificity": 0.7676630434782609,
+        "f1": 0.07291666666666667,
+        "roc_auc": 0.7285520186335404,
+        "support_positive": 14
+      },
+      "Hernia": {
+        "precision": 0.07526881720430108,
+        "recall_sensitivity": 0.5384615384615384,
+        "specificity": 0.8833107191316146,
+        "f1": 0.1320754716981132,
+        "roc_auc": 0.8819538670284939,
+        "support_positive": 13
+      },
+      "Infiltration": {
+        "precision": 0.2711598746081505,
+        "recall_sensitivity": 0.9505494505494505,
+        "specificity": 0.1813380281690141,
+        "f1": 0.42195121951219516,
+        "roc_auc": 0.6109445132332456,
+        "support_positive": 182
+      },
+      "Mass": {
+        "precision": 0.05976095617529881,
+        "recall_sensitivity": 0.5357142857142857,
+        "specificity": 0.6731301939058172,
+        "f1": 0.1075268817204301,
+        "roc_auc": 0.6027404036406806,
+        "support_positive": 28
+      },
+      "Nodule": {
+        "precision": 0.0546218487394958,
+        "recall_sensitivity": 0.5909090909090909,
+        "specificity": 0.6909340659340659,
+        "f1": 0.09999999999999999,
+        "roc_auc": 0.6507242757242757,
+        "support_positive": 22
+      },
+      "Pleural_Thickening": {
+        "precision": 0.05,
+        "recall_sensitivity": 0.4,
+        "specificity": 0.7917808219178082,
+        "f1": 0.0888888888888889,
+        "roc_auc": 0.6482876712328767,
+        "support_positive": 20
+      },
+      "Pneumonia": {
+        "precision": 0.0216998191681736,
+        "recall_sensitivity": 1.0,
+        "specificity": 0.2669376693766938,
+        "f1": 0.04247787610619469,
+        "roc_auc": 0.7871499548328816,
+        "support_positive": 12
+      },
+      "Pneumothorax": {
+        "precision": 0.04905660377358491,
+        "recall_sensitivity": 0.3939393939393939,
+        "specificity": 0.6485355648535565,
+        "f1": 0.08724832214765102,
+        "roc_auc": 0.5456236000169055,
+        "support_positive": 33
+      }
+    },
+    "confusion_matrices": {
+      "Atelectasis": [
+        [
+          247,
+          407
+        ],
+        [
+          9,
+          87
+        ]
+      ],
+      "Cardiomegaly": [
+        [
+          437,
+          256
+        ],
+        [
+          13,
+          44
+        ]
+      ],
+      "Consolidation": [
+        [
+          219,
+          469
+        ],
+        [
+          3,
+          59
+        ]
+      ],
+      "Edema": [
+        [
+          409,
+          286
+        ],
+        [
+          10,
+          45
+        ]
+      ],
+      "Effusion": [
+        [
+          200,
+          439
+        ],
+        [
+          3,
+          108
+        ]
+      ],
+      "Emphysema": [
+        [
+          375,
+          359
+        ],
+        [
+          2,
+          14
+        ]
+      ],
+      "Fibrosis": [
+        [
+          565,
+          171
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "Hernia": [
+        [
+          651,
+          86
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "Infiltration": [
+        [
+          103,
+          465
+        ],
+        [
+          9,
+          173
+        ]
+      ],
+      "Mass": [
+        [
+          486,
+          236
+        ],
+        [
+          13,
+          15
+        ]
+      ],
+      "Nodule": [
+        [
+          503,
+          225
+        ],
+        [
+          9,
+          13
+        ]
+      ],
+      "Pleural_Thickening": [
+        [
+          578,
+          152
+        ],
+        [
+          12,
+          8
+        ]
+      ],
+      "Pneumonia": [
+        [
+          197,
+          541
+        ],
+        [
+          0,
+          12
+        ]
+      ],
+      "Pneumothorax": [
+        [
+          465,
+          252
+        ],
+        [
+          20,
+          13
+        ]
+      ]
+    }
+  }
+}

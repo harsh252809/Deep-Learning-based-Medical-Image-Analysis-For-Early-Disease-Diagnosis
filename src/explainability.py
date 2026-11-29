@@ -48,11 +48,20 @@ def grad_cam(model: torch.nn.Module, image_tensor: torch.Tensor, class_index: in
 
 def overlay_heatmap(image: Image.Image, cam: torch.Tensor, alpha: float = 0.35) -> Image.Image:
     import numpy as np
-    import matplotlib
 
     rgb = image.convert("RGB")
     heat = to_pil_image(cam.detach().cpu()).resize(rgb.size)
-    heat_array = matplotlib.colormaps["jet"](np.asarray(heat) / 255.0)[..., :3]
+    values = np.asarray(heat, dtype=np.float32) / 255.0
+    # Approximate Matplotlib's familiar "jet" palette without importing a
+    # plotting package during a Streamlit rerun.
+    heat_array = np.stack(
+        [
+            np.clip(1.5 - np.abs(4.0 * values - 3.0), 0.0, 1.0),
+            np.clip(1.5 - np.abs(4.0 * values - 2.0), 0.0, 1.0),
+            np.clip(1.5 - np.abs(4.0 * values - 1.0), 0.0, 1.0),
+        ],
+        axis=-1,
+    )
     base = np.asarray(rgb).astype(float) / 255.0
     blended = ((1 - alpha) * base + alpha * heat_array).clip(0, 1)
     return Image.fromarray((blended * 255).astype("uint8"))

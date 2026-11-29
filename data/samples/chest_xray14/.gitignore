@@ -1,0 +1,8 @@
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+!.gitkeep
+!.gitignore
+

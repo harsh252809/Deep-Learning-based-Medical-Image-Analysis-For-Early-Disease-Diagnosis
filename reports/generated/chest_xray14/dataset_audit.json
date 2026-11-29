@@ -1,0 +1,49 @@
+{
+  "task": "chest_xray14",
+  "source": "NIH ChestX-ray14",
+  "metadata_file": "Data_Entry_2017_v2020.csv",
+  "license_distribution": null,
+  "records_resolved": 4999,
+  "classes": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Consolidation",
+    "Edema",
+    "Effusion",
+    "Emphysema",
+    "Fibrosis",
+    "Hernia",
+    "Infiltration",
+    "Mass",
+    "Nodule",
+    "Pleural_Thickening",
+    "Pneumonia",
+    "Pneumothorax"
+  ],
+  "label_counts": {
+    "Atelectasis": 460,
+    "Cardiomegaly": 196,
+    "Consolidation": 205,
+    "Edema": 90,
+    "Effusion": 487,
+    "Emphysema": 125,
+    "Fibrosis": 172,
+    "Hernia": 27,
+    "Infiltration": 830,
+    "Mass": 161,
+    "Nodule": 214,
+    "Pleural_Thickening": 165,
+    "Pneumonia": 65,
+    "Pneumothorax": 199
+  },
+  "missing_image_reference_count": 107121,
+  "unreadable_image_count": 0,
+  "duplicate_image_hash_count": 0,
+  "image_audit": {
+    "checked": 4999,
+    "readable": 4999,
+    "dimension_distribution": {
+      "1024x1024": 4999
+    }
+  }
+}

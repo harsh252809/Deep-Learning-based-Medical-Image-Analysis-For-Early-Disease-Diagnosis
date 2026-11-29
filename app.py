@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import logging
 import threading
 from pathlib import Path
 
@@ -18,9 +19,12 @@ from src.models import SUPPORTED_ARCHITECTURES
 from src.prediction import load_checkpoint, predict_image
 from src.preprocessing import open_rgb_image
 
+LOGGER = logging.getLogger(__name__)
+
 TASKS = {
     "Thoracic diseases (NIH ChestX-ray14)": ("chest_xray14", "multilabel", DATA_ROOT / "raw" / "chest_xray14"),
     "Diabetic retinopathy (APTOS)": ("aptos_retinopathy", "multiclass", DATA_ROOT / "raw" / "aptos"),
+    "Diabetic retinopathy (IDRiD small-data alternative)": ("idrid_retinopathy", "multiclass", DATA_ROOT / "raw" / "idrid"),
     "Skin lesion classification (ISIC 2016 Task 3)": ("isic_skin_lesion", "multiclass", DATA_ROOT / "raw" / "isic2016"),
 }
 
@@ -44,7 +48,12 @@ st.markdown(
 page = st.sidebar.radio("Navigate", ["Overview", "Image analysis", "Dataset status", "Model results", "Methodology"])
 task_label = st.sidebar.selectbox("Research task", list(TASKS), index=2)
 task, task_type, default_data_root = TASKS[task_label]
-architecture = st.sidebar.selectbox("Model architecture", list(SUPPORTED_ARCHITECTURES), index=0)
+trained_architectures = [
+    name for name in SUPPORTED_ARCHITECTURES
+    if (Path(MODEL_ROOT) / task / name / "model.pt").is_file()
+]
+architecture_options = trained_architectures + [name for name in SUPPORTED_ARCHITECTURES if name not in trained_architectures]
+architecture = st.sidebar.selectbox("Model architecture", architecture_options, index=0)
 checkpoint_path = Path(MODEL_ROOT) / task / architecture / "model.pt"
 PROJECT_ROOT = Path(__file__).resolve().parent
 MODEL_INFERENCE_LOCK = threading.RLock()
@@ -138,6 +147,7 @@ elif page == "Image analysis":
         except (ValueError, OSError) as exc:
             st.error(str(exc))
         except Exception as exc:
+            LOGGER.exception("Image analysis interaction failed")
             st.error(f"Inference failed safely: {exc}")
     else:
         st.session_state.pop("image_prediction_key", None)
@@ -158,7 +168,7 @@ elif page == "Dataset status":
                 a, b, c = st.columns(3)
                 a.metric("Resolved records", audit.get("records_resolved", 0))
                 b.metric("Readable images", audit.get("image_audit", {}).get("readable", 0))
-                c.metric("Missing references", len(audit.get("missing_image_references", [])))
+                c.metric("Missing references", audit.get("missing_image_reference_count", len(audit.get("missing_image_references", []))))
                 st.write("Class counts")
                 st.bar_chart(audit.get("label_counts", {}))
                 st.json(audit.get("image_audit", {}))
