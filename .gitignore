@@ -37,5 +37,6 @@ reports/generated/**
 !reports/generated/isic_skin_lesion/resnet18/confusion_matrix.png
 
 *.log
+.streamlit-run.*
 .tmp_*
 

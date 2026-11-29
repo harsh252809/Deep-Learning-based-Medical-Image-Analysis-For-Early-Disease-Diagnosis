@@ -71,7 +71,7 @@ Phase_III_Project_Submission/  Academic reports and demonstration materials
 
 ## Requirements and setup
 
-Use Python 3.10 or 3.11. PyTorch/torchvision should be installed as a compatible pair for your operating system and accelerator. The `requirements.txt` lists the project packages; install the matching PyTorch build first if the default resolver does not support your GPU.
+Use Python 3.11. The root `requirements.txt` selects CPU-only PyTorch/TorchVision for Streamlit Community Cloud and CPU-only local runs. For CUDA training, install a matching GPU PyTorch/TorchVision pair for your system after installing the requirements, following the [official PyTorch selector](https://pytorch.org/get-started/locally/).
 
 The Phase III PDFs can be regenerated from the saved ISIC experiment artifacts with `python generate_phase3.py`. Install the optional PDF generator dependency with `python -m pip install -r requirements-docs.txt` first.
 
@@ -114,6 +114,10 @@ streamlit run app.py
 ```
 
 The application offers overview, image analysis, dataset status, model results, and methodology screens. It previews valid uploads and only predicts when a real checkpoint exists for the selected task/backbone. The maximum accepted image size is 20 MB. Uploaded image bytes are kept in memory by the application code.
+
+### Streamlit Community Cloud
+
+Deployment instructions are in [`DEPLOYMENT.md`](DEPLOYMENT.md). The intended source is the college repository's `main` branch with `app.py` as the entrypoint and Python 3.11 selected in Community Cloud. The root `requirements.txt` installs CPU-only PyTorch. The app caches at most one checkpoint at a time. Only the ISIC ResNet-18 model is available; NIH and APTOS remain unavailable until their models are trained. No public Cloud URL is available until deployment and live verification are complete.
 
 ## Tests
 

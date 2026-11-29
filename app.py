@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -41,11 +42,25 @@ st.markdown(
 )
 
 page = st.sidebar.radio("Navigate", ["Overview", "Image analysis", "Dataset status", "Model results", "Methodology"])
-task_label = st.sidebar.selectbox("Research task", list(TASKS))
+task_label = st.sidebar.selectbox("Research task", list(TASKS), index=2)
 task, task_type, default_data_root = TASKS[task_label]
-architecture = st.sidebar.selectbox("Model architecture", list(SUPPORTED_ARCHITECTURES), index=2)
+architecture = st.sidebar.selectbox("Model architecture", list(SUPPORTED_ARCHITECTURES), index=0)
 checkpoint_path = Path(MODEL_ROOT) / task / architecture / "model.pt"
 PROJECT_ROOT = Path(__file__).resolve().parent
+MODEL_INFERENCE_LOCK = threading.RLock()
+
+
+@st.cache_resource(max_entries=1, show_spinner=False)
+def _load_checkpoint_cached(path: str, modified_ns: int, size_bytes: int):
+    """Keep only the selected checkpoint resident and reload after file updates."""
+    del modified_ns, size_bytes
+    return load_checkpoint(Path(path))
+
+
+def load_selected_checkpoint(path: Path):
+    """Load one selected checkpoint, keyed by its path and current file version."""
+    stat = path.stat()
+    return _load_checkpoint_cached(str(path.resolve()), stat.st_mtime_ns, stat.st_size)
 
 
 def display_project_path(path: Path) -> str:
@@ -89,9 +104,10 @@ elif page == "Image analysis":
             if checkpoint_path.is_file():
                 if st.button("Run model inference", type="primary"):
                     with st.spinner("Running the trained model..."):
-                        model, checkpoint, device = load_checkpoint(checkpoint_path)
-                        prediction = predict_image(image, model, checkpoint, device)
-                        prediction["tensor"] = prediction["tensor"].detach().cpu()
+                        with MODEL_INFERENCE_LOCK:
+                            model, checkpoint, device = load_selected_checkpoint(checkpoint_path)
+                            prediction = predict_image(image, model, checkpoint, device)
+                            prediction["tensor"] = prediction["tensor"].detach().cpu()
                     st.session_state["image_prediction_key"] = prediction_key
                     st.session_state["image_prediction"] = prediction
 
@@ -112,9 +128,10 @@ elif page == "Image analysis":
                     st.dataframe(probability_frame, hide_index=True, use_container_width=True)
                     if st.checkbox("Show optional Grad-CAM attention overlay"):
                         with st.spinner("Generating an attention visualization..."):
-                            model, checkpoint, device = load_checkpoint(checkpoint_path)
-                            top_index = int(np.argmax(prediction["probabilities"]))
-                            cam = grad_cam(model, prediction["tensor"].to(device), top_index, checkpoint["architecture"])
+                            with MODEL_INFERENCE_LOCK:
+                                model, checkpoint, device = load_selected_checkpoint(checkpoint_path)
+                                top_index = int(np.argmax(prediction["probabilities"]))
+                                cam = grad_cam(model, prediction["tensor"].to(device), top_index, checkpoint["architecture"])
                         st.image(overlay_heatmap(prediction["image"], cam), caption="Grad-CAM attention visualization; not a segmentation mask", use_container_width=True)
             else:
                 st.warning("The image is valid and previewed. Inference is unavailable because no trained checkpoint exists for the selected task/model.")
