@@ -1,20 +1,35 @@
-# Deployment guide
+# Streamlit Community Cloud deployment
 
-The repository includes a Streamlit configuration and Docker health check. A public deployment is **not active**. An ISIC 2016 Task 3 ResNet-18 checkpoint is trained locally; the NIH and APTOS datasets/checkpoints are not available. Do not deploy a version that implies all three analysis models are available.
+The application is prepared for Streamlit Community Cloud. The intended deployment source is the existing college repository:
 
-## Local container smoke check
+- Repository: `harsh252809/Deep-Learning-based-Medical-Image-Analysis-For-Early-Disease-Diagnosis`
+- Branch: `main`
+- Entrypoint: `app.py`
+- Python: 3.11 (select in the deployment dialog)
+- Dependencies: root `requirements.txt`; it selects CPU-only PyTorch and TorchVision builds
 
-```bash
-docker build -t medical-image-research .
-docker run --rm -p 8501:8501 medical-image-research
-```
+No secrets are required. Dataset folders are used only for optional local audit/status summaries. Image inference accepts an uploaded image and the tracked ISIC checkpoint; it does not train at startup or need the original dataset. Only ISIC 2016 Task 3 ResNet-18 is trained. NIH and APTOS options show an unavailable-checkpoint message and do not return predictions.
 
-Open `http://localhost:8501`. The Streamlit health endpoint is `/_stcore/health`. Container smoke checks should verify that endpoint and the dashboard; they do not verify model inference unless a genuine checkpoint is mounted.
+## Deploy
 
-## Hosting considerations
+1. Open [Streamlit Community Cloud](https://share.streamlit.io/) and sign in with GitHub.
+2. Choose **Create app** and select the repository, `main` branch, and `app.py` entrypoint above.
+3. In **Advanced settings**, choose Python 3.11. No secrets need to be entered.
+4. Deploy, then wait for dependency installation and the app health check to complete.
+5. Test the ISIC task with a suitable JPG, PNG, TIFF, or BMP image; verify the prediction and optional Grad-CAM. The app has a 20 MB upload limit.
 
-- **Streamlit Community Cloud:** convenient for the app, but private repository access, resource limits, and model artifact hosting depend on the owner's account. Large clinical datasets and model checkpoints should not be uploaded to the app repository.
-- **Hugging Face Spaces:** supports Streamlit/Docker deployment and model storage, but gated datasets/checkpoints require the owner's account and configured secrets. No credentials or raw datasets are committed; the trained ISIC checkpoint is tracked with this app so its real inference path is available.
-- Use an authenticated private artifact store for any trained weights; configure its access through the host's secrets manager. Never add access tokens to source or Docker layers.
+Streamlit Community Cloud requires admin access to the GitHub repository. The current collaborator account can push to the college repository but does not have repository admin permission. If the repository is not available during deployment, ask its owner to grant admin permission or have the owner perform deployment.
 
-Before public deployment, obtain and train on all approved data (or explicitly scope deployment to the available task), set a clear research-only disclaimer, confirm dataset and model licensing, test health and real inference endpoints, and record the verified URL. No public URL is currently claimed.
+The college repository is public; the app's visibility is a separate Community Cloud setting. Keep it public only if you intend to share the URL. Do not change GitHub repository visibility as part of deployment.
+
+## Runtime and model footprint
+
+The repository contains one trained checkpoint at `models/saved_models/isic_skin_lesion/resnet18/model.pt` (44,785,931 bytes). The app loads the selected checkpoint on demand and caches at most one model per process. It uses CPU inference on Community Cloud. NIH and APTOS datasets/checkpoints are not present, and no results are claimed for those tasks.
+
+The app bounds image uploads to 20 MB and processes uploads in memory. It does not write uploaded images to disk. Raw medical datasets and local-only project documents are excluded by `.gitignore`.
+
+## Automatic updates
+
+Community Cloud watches the selected GitHub branch. Commits pushed to the selected `main` branch trigger a redeploy. Confirm the selected branch in the deployed app settings after launch.
+
+No public Streamlit URL is claimed until the app has been deployed and verified in a browser.
